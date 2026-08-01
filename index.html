@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Friendship Day Bash! 🥳🔥</title>
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #ff4e50, #f9d423, #e1eec3, #f05053);
+            background-size: 400% 400%;
+            animation: gradientBG 8s ease infinite;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Background Emojis */
+        .bg-emoji {
+            position: absolute;
+            font-size: 2.5rem;
+            animation: floatUp 5s infinite linear;
+            opacity: 0.8;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) rotate(0deg) scale(0.8); }
+            100% { transform: translateY(-15vh) rotate(360deg) scale(1.2); }
+        }
+
+        /* Main Card Container */
+        .slider-container {
+            width: 90%;
+            max-width: 400px;
+            height: 88vh;
+            max-height: 650px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border: 4px solid #fff;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            width: 100%;
+            animation: bounceIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            50% { transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        h2 {
+            color: #ff0055;
+            font-size: 1.4rem;
+            text-shadow: 1px 1px 0px #ffe600;
+            margin-top: 5px;
+        }
+
+        /* Dynamic Meme Card */
+        .meme-card {
+            width: 100%;
+            height: 220px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #2b5876, #4e4376);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border: 4px solid #ff4757;
+            padding: 10px;
+            color: #fff;
+        }
+
+        .meme-emoji {
+            font-size: 4.5rem;
+            animation: wiggle 1s infinite alternate;
+        }
+
+        @keyframes wiggle {
+            0% { transform: rotate(-10deg) scale(1); }
+            100% { transform: rotate(10deg) scale(1.1); }
+        }
+
+        .meme-caption {
+            font-size: 1.1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #ffeaa7;
+            text-shadow: 2px 2px 0px #000;
+            margin-top: 10px;
+        }
+
+        .thought {
+            font-size: 1rem;
+            color: #1e272e;
+            font-weight: 700;
+            background: #fff0f3;
+            padding: 10px 15px;
+            border-radius: 15px;
+            border: 2px dashed #ff4757;
+        }
+
+        .decorations {
+            font-size: 1.6rem;
+        }
+
+        /* Buttons & Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            flex: 1;
+        }
+
+        button:disabled {
+            background: #d1d8e0;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .slide-number {
+            font-size: 0.85rem;
+            color: #4b6584;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        /* Top Action Buttons */
+        .top-btn {
+            position: absolute;
+            top: 15px;
+            background: #2ed573;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 100;
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        .music-btn { right: 15px; }
+        .party-btn { left: 15px; background: #ffa502; }
+
+    </style>
+</head>
+<body onclick="spawnCelebration(event)">
+
+    <!-- Background Emojis -->
+    <div class="bg-emoji" style="left: 8%; animation-delay: 0s;">🦝</div>
+    <div class="bg-emoji" style="left: 28%; animation-delay: 1.5s;">🔥</div>
+    <div class="bg-emoji" style="left: 48%; animation-delay: 3.5s;">🤣</div>
+    <div class="bg-emoji" style="left: 68%; animation-delay: 1s;">🎉</div>
+    <div class="bg-emoji" style="left: 88%; animation-delay: 2.5s;">🦝</div>
+
+    <!-- Controls -->
+    <div class="top-btn party-btn" onclick="triggerFireworks(); event.stopPropagation();">🎆</div>
+    <div class="top-btn music-btn" onclick="toggleMusic(); event.stopPropagation();" id="musicToggle">🎵</div>
+
+    <div class="slider-container" onclick="event.stopPropagation();">
+        <!-- Slide 1 -->
+        <div class="slide active">
+            <h2>Happy Friendship Day! 🎉</h2>
+            <div class="meme-card">
+                <div class="meme-emoji">🦝🔥🤣</div>
+                <div class="meme-caption">Me & My Bestie Arriving</div>
+            </div>
+            <p class="thought">"A true friend knows how crazy you are and still chooses to be seen with you in public!"</p>
+            <div class="decorations">🔥 🦝 🤣 🔥 🦝</div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+            <h2>Best Friends Logic 🧠</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+                <div class="meme-emoji">🤡🤝🤡</div>
+                <div class="meme-caption">Two idiots, one brain cell</div>
+            </div>
+            <p class="thought">"We'll be best friends forever... mainly because you know too many of my secrets!"</p>
+            <div class="decorations">🤣 🔥 🦝 🔥 🤣</div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+            <h2>Partners in Crime 🕵️‍♂️</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #FF416C, #FF4B2B);">
+                <div class="meme-emoji">🦝🍕🦝</div>
+                <div class="meme-caption">Who made this chaos?</div>
+            </div>
+            <p class="thought">"Good friends don't let you do stupid things... alone!"</p>
+            <div class="decorations">🔥 😂 🦝 😂 🔥</div>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="slide">
+            <h2>Food Theft Squad 🍟</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #8E2DE2, #4A00E0);">
+                <div class="meme-emoji">🍟👀🌮</div>
+                <div class="meme-caption">"I'm not hungry" *eats your food*</div>
+            </div>
+            <p class="thought">"Friendship is agreeing that food and gossip solve 99% of all problems."</p>
+            <div class="decorations">🤣 🔥 🦝 🔥 🤣</div>
+        </div>
+
+        <!-- Slide 5 -->
+        <div class="slide">
+            <h2>The Secret Keeper 🤐</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #f80759, #bc4e9c);">
+                <div class="meme-emoji">👻💬👻</div>
+                <div class="meme-caption">Ghost Besties Scaring People</div>
+            </div>
+            <p class="thought">"I hope we stay friends forever. Then we become ghost friends and haunt people!"</p>
+            <div class="decorations">🔥 🦝 🤣 🦝 🔥</div>
+        </div>
+
+        <!-- Slide 6 -->
+        <div class="slide">
+            <h2>Zero Personal Space 🗣️</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #f12711, #f5af19);">
+                <div class="meme-emoji">🦝🔓🥑</div>
+                <div class="meme-caption">Opens your fridge automatically</div>
+            </div>
+            <p class="thought">"Real friendship is walking into their house and eating their snacks without asking!"</p>
+            <div class="decorations">🤣 🔥 🦝 🔥 🤣</div>
+        </div>
+
+        <!-- Slide 7 -->
+        <div class="slide">
+            <h2>Laughing at Nothing 😹</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #00b09b, #96c93d);">
+                <div class="meme-emoji">🤣💥💀</div>
+                <div class="meme-caption">Inside jokes nobody understands</div>
+            </div>
+            <p class="thought">"We are best friends because everyone else is way too normal for us!"</p>
+            <div class="decorations">🔥 🦝 😂 🦝 🔥</div>
+        </div>
+
+        <!-- Slide 8 -->
+        <div class="slide">
+            <h2>Fire & Chaos Raccoons 🔥</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #cb2d3e, #ef473a);">
+                <div class="meme-emoji">🦝🧨🔥</div>
+                <div class="meme-caption">Ready to cause maximum chaos</div>
+            </div>
+            <p class="thought">"There is nothing better than a friend, unless it's a friend bringing snacks and bad ideas!"</p>
+            <div class="decorations">🤣 🔥 🦝 🔥 🤣</div>
+        </div>
+
+        <!-- Slide 9 -->
+        <div class="slide">
+            <h2>Loyalty Test 🧱</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #ff007f, #7928ca);">
+                <div class="meme-emoji">🛡️🦝⚔️</div>
+                <div class="meme-caption">I got your back (sort of)</div>
+            </div>
+            <p class="thought">"I'd take a bullet for you. Not in the head, but like... in the foot or something."</p>
+            <div class="decorations">🔥 🤣 🦝 🤣 🔥</div>
+        </div>
+
+        <!-- Slide 10 -->
+        <div class="slide">
+            <h2>Forever Raccoons 🦝✨</h2>
+            <div class="meme-card" style="background: linear-gradient(135deg, #007991, #78a5a3);">
+                <div class="meme-emoji">🥳👑🎆</div>
+                <div class="meme-caption">Best Friends 4 Ever!</div>
+            </div>
+            <p class="thought">"Happy Friendship Day! Thanks for being my favorite chaotic human being!"</p>
+            <div class="decorations">🔥 🦝 🤣 🔥 🦝</div>
+        </div>
+
+        <!-- Controls -->
+        <div style="width: 100%;">
+            <div class="slide-number" id="slideNum">Slide 1 / 10</div>
+            <div class="controls">
+                <button id="prevBtn" onclick="changeSlide(-1)" disabled>👈 Prev</button>
+                <button id="nextBtn" onclick="changeSlide(1)">Next 👉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const slideNumDisplay = document.getElementById('slideNum');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const musicBtn = document.getElementById('musicToggle');
+
+        // Web Audio Synthesizer for Interactive Sound FX
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isPlaying = false;
+        let musicInterval;
+
+        function playFunnyTone(freq, duration, type='sine') {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const notes = [261, 329, 392, 523, 440, 349, 392, 523, 293, 349, 440, 587];
+        let noteIdx = 0;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                clearInterval(musicInterval);
+                isPlaying = false;
+                musicBtn.innerText = "🎵";
+            } else {
+                isPlaying = true;
+                musicBtn.innerText = "🔊";
+                musicInterval = setInterval(() => {
+                    playFunnyTone(notes[noteIdx % notes.length], 0.25, 'triangle');
+                    noteIdx++;
+                }, 200);
+            }
+        }
+
+        function triggerFireworks() {
+            playFunnyTone(800, 0.3, 'sawtooth');
+            confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        }
+
+        function spawnCelebration(e) {
+            playFunnyTone(600, 0.1, 'sine');
+            confetti({
+                particleCount: 25,
+                spread: 360,
+                origin: { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight }
+            });
+        }
+
+        function updateSlider() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) slide.classList.add('active');
+            });
+
+            slideNumDisplay.innerText = `Slide ${currentSlide + 1} / ${slides.length}`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+
+            triggerFireworks();
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            updateSlider();
+        }
+
+        window.addEventListener('click', () => {
+            if (!isPlaying) toggleMusic();
+        }, { once: true });
+    </script>
+</body>
+</html>
